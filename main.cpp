@@ -46,7 +46,7 @@ int main() {
 
     srand(time(0));
 
-    // totaly beter than viewer
+    // totaly better than viewer
     std::vector<std::string> skyboxes =
     {
         "golden_bay_2k.hdr",
