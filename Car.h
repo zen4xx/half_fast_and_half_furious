@@ -24,6 +24,17 @@ public:
 
         air_resistance = frontal_area * 1.225 * 0.5 * 0.3;
         rolling_resistance = 0.015 * weight * g;
+
+        m_front.x = 0;
+        m_front.y = 0;
+        m_front.z = 1;
+
+        m_front = glm::normalize(m_front);
+        m_right = glm::normalize(glm::cross(m_front, m_world_up));
+
+        m_pos += m_front;
+
+        m_engine->moveObject(m_scene_id, m_obj_id, glm::rotate(glm::translate(m_original_rotation, m_pos), glm::radians(m_yaw), glm::vec3(0.f, 1.f, 0.f)));
     };
 
     void accelerate(double dt);

@@ -2,11 +2,16 @@
 #include "tiny_engine.h"
 #include "camera.h"
 #include "Car.h"
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/geometric.hpp>
 #include <thread>
 #include <iostream>
 #include "sound.h"
 #include "mp.h"
 #include "Cars.h"
+#include <cstdlib>
+#include <ctime>
+
 
 #define GAME_NAME "half fast & half furious"
 
@@ -39,10 +44,21 @@ int main() {
     if (glfwRawMouseMotionSupported())
         glfwSetInputMode(engine.getWindow(), GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
 
-    size_t main = engine.createScene();
-    engine.setDirLight(main, glm::vec3(2.0f, 0.5f, 2.0f));
-    engine.setDirLightColor(main, glm::vec3(1.8f, 1.69f, 1.46f));    
-    engine.setAmbient(main, glm::vec3(0.12f, 0.14f, 0.18f));
+    srand(time(0));
+
+    // totaly beter than viewer
+    std::vector<std::string> skyboxes =
+    {
+        "golden_bay_2k.hdr",
+        "brick_factory_01_2k.hdr",
+        "spruit_sunrise_2k.hdr",
+        "the_sky_is_on_fire_2k.hdr"
+    };
+
+    size_t main = engine.createScene(skyboxes[rand() % skyboxes.size()]);
+    engine.setDirLight(main, -glm::normalize(engine.getSceneEnv(main).toSun));
+    engine.setDirLightColor(main, glm::normalize(engine.getSceneEnv(main).color));    
+    engine.setAmbient(main, glm::vec3(0.f, 0.f, 0.f));
     engine.setDrawDistance(main, 100.f);
     engine.setView(main, camera.GetViewMatrix());
 
@@ -152,8 +168,6 @@ int main() {
         
         if (is_mp)
             mp.update(glm::rotate(glm::translate(glm::rotate(glm::mat4(1.f), glm::radians(180.f), glm::vec3(1.0f, 0.0f, 0.0f)), car.m_pos), glm::radians(car.m_yaw), glm::vec3(0.f, 1.f, 0.f)));
-        
-        engine.setDirLight(main, glm::vec3(2.0f, (sin(glfwGetTime()) + 1.5), 2.0f));
         
         sound_engine.setRPM(car.RPM);
         engine.update();
