@@ -64,11 +64,11 @@ int main() {
 
     tiny_engine::Object plane;
     plane.scene_id = main;
-    plane.albedo_path = "plane/TwoSidedPlane_BaseColor.png";
-    plane.mr_path = "plane/TwoSidedPlane_MetallicRoughness.png";
-    plane.normal_path = "plane/TwoSidedPlane_Normal.png";
-    plane.gltf_model_path = "plane/TwoSidedPlane.gltf";
-    plane.pos = glm::scale(glm::rotate(glm::mat4(1), glm::radians(-180.f), glm::vec3(0.f, 0.f, 1.f)), glm::vec3(50.f));
+    plane.albedo_path = "asphalt/checkered_pavement_tiles_diff_2k.jpg";
+    plane.mr_path = "asphalt/checkered_pavement_tiles_arm_2k.jpg";
+    plane.normal_path = "asphalt/checkered_pavement_tiles_nor_gl_2k.jpg";
+    plane.gltf_model_path = "asphalt/plane.gltf";
+    plane.pos = glm::rotate(glm::mat4(1), glm::radians(-180.f), glm::vec3(0.f, 0.f, 1.f));
 
     engine.addObject(plane);
 
