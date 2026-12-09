@@ -34,8 +34,9 @@ public:
 
         m_pos += m_front;
 
-        m_engine->moveObject(m_scene_id, m_obj_id, glm::rotate(glm::translate(m_original_rotation, m_pos), glm::radians(m_yaw), glm::vec3(0.f, 1.f, 0.f)));
-    };
+        m_mat = glm::rotate(glm::translate(m_original_rotation, m_pos), glm::radians(m_yaw), glm::vec3(0.f, 1.f, 0.f));
+        m_engine->moveObject(m_scene_id, m_obj_id, m_mat);
+    }
 
     void accelerate(double dt);
     void brake(double dt);
@@ -91,4 +92,5 @@ public:
     glm::vec3 m_front, m_right, m_world_up;
 
     glm::mat4 m_original_rotation;
+    glm::mat4 m_mat;
 };

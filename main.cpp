@@ -2,8 +2,10 @@
 #include "tiny_engine.h"
 #include "camera.h"
 #include "Car.h"
+#include <GLFW/glfw3.h>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <thread>
 #include <iostream>
 #include "sound.h"
@@ -72,6 +74,16 @@ int main() {
 
     engine.addObject(plane);
 
+    tiny_engine::Object lrwheel, lfwheel, rrwheel, rfwheel;
+    lrwheel.scene_id = main;
+    lrwheel.gltf_model_path = "wheel/wheel.gltf"; // R = 0.193
+    lrwheel.pos = glm::translate(glm::mat4(1), glm::vec3(-0.581201, -0.281745, -0.583227));
+    rrwheel = rfwheel = lfwheel = lrwheel;
+    engine.addObject(lrwheel);
+    engine.addObject(lfwheel);
+    engine.addObject(rrwheel);
+    engine.addObject(rfwheel);
+
     Mp mp;
     bool is_mp;
     std::cout << "is multiplayer 1/0: ";
@@ -110,9 +122,18 @@ int main() {
         car.set(main, mp.get_local_player_obj_id(), &engine, glm::vec3(0.0f, 1.0f, 0.0f), glm::rotate(glm::mat4(1.f), glm::radians(180.f), glm::vec3(1.0f, 0.0f, 0.0f)));
     }
 
+    car.m_pos.y -= 0.107401f;
+
     bool key_1 = 0, key_2 = 0, free_cam = 0, third_person_cam = 0;
     bool is_free_cam = 0;
     glm::vec3 car_tail_pos = glm::vec3(0);
+    glm::vec3 lrwheel_origin = glm::vec3(-0.581201, 0.293452, -0.412025); 
+    glm::vec3 lfwheel_origin = glm::vec3(-0.581201, 0.293452, 1.24119);
+    glm::vec3 rrwheel_origin = glm::vec3(0.581201, 0.293452, -0.412025);
+    glm::vec3 rfwheel_origin = glm::vec3(0.581201, 0.293452, 1.24119);
+    float wheel_angle = 0.f;
+
+    constexpr float wheel_radius = 0.193f;
 
     Sound_engine sound_engine;
     sound_engine.start();
@@ -165,7 +186,31 @@ int main() {
 
             engine.setView(main, glm::lookAt(glm::vec3(car_tail_pos.x, car_tail_pos.y - 1.5f, -car_tail_pos.z), glm::vec3(car.m_pos.x, car.m_pos.y - 1.f, -car.m_pos.z), camera.WorldUp));
         }
+             
+        wheel_angle += (car.speed / wheel_radius) * engine.getDeltaTime();
+        glm::mat4 wheel_mat;
+        //left rear
+        wheel_mat = glm::translate(car.m_mat, lrwheel_origin);
+        wheel_mat = glm::rotate(wheel_mat, wheel_angle, glm::vec3(1.0f, 0.0f, 0.0f));
+        engine.moveObject(lrwheel, wheel_mat);
+
+        //left front
+        wheel_mat = glm::translate(car.m_mat, lfwheel_origin);
+        wheel_mat = glm::rotate(wheel_mat, wheel_angle, glm::vec3(1.0f, 0.0f, 0.0f));
+        engine.moveObject(lfwheel, wheel_mat);
+
+        //right rear
+        wheel_mat = glm::translate(car.m_mat, rrwheel_origin);
+        wheel_mat = glm::rotate(wheel_mat, wheel_angle, glm::vec3(1.0f, 0.0f, 0.0f));
+        wheel_mat = glm::rotate(wheel_mat, glm::radians(180.f), glm::vec3(0.0f, 1.0f, 0.0f));
+        engine.moveObject(rrwheel, wheel_mat);
         
+        //right front
+        wheel_mat = glm::translate(car.m_mat, rfwheel_origin);
+        wheel_mat = glm::rotate(wheel_mat, wheel_angle, glm::vec3(1.0f, 0.0f, 0.0f));
+        wheel_mat = glm::rotate(wheel_mat, glm::radians(180.f), glm::vec3(0.0f, 1.0f, 0.0f));
+        engine.moveObject(rfwheel, wheel_mat);
+
         if (is_mp)
             mp.update(glm::rotate(glm::translate(glm::rotate(glm::mat4(1.f), glm::radians(180.f), glm::vec3(1.0f, 0.0f, 0.0f)), car.m_pos), glm::radians(car.m_yaw), glm::vec3(0.f, 1.f, 0.f)));
         
