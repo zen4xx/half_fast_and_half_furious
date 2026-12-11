@@ -42,6 +42,10 @@ struct payload {
     int index;
     char name[NAME_LEN];
     glm::mat4 mat;
+    glm::mat4 lrwm; // left rear wheel mat
+    glm::mat4 lfwm; // same
+    glm::mat4 rrwm; // why are you still reading
+    glm::mat4 rfwm; // bro...
     glm::vec3 hpos; // helmet pos (if gamemode is 1)
 };
 
@@ -51,6 +55,14 @@ struct creation_payload {
     char car;
     char start = 0; 
     char game_mode = 0; // 0 is without any modes, 1 is catch the helmet
+};
+
+struct wheels
+{
+    size_t lrwi; // left rear wheel id
+    size_t lfwi;
+    size_t rrwi;
+    size_t rfwi;
 };
 
 class Mp {
@@ -120,9 +132,21 @@ public:
         memcpy(all_crps, buffer, n);
 
         int num_players = n / (int)sizeof(creation_payload);
+        local_wheels.resize(num_players);
         for (int i = 0; i < num_players; ++i) {
 
             tiny_engine::Object car = create_car_obj(all_crps[i].car, scene_id);
+            
+            tiny_engine::Object lrwheel, lfwheel, rrwheel, rfwheel;
+            lrwheel.scene_id = scene_id;
+            lrwheel.gltf_model_path = "wheel/wheel.gltf";
+            lrwheel.pos = glm::translate(glm::mat4(1), glm::vec3(-0.581201, -0.281745, -0.583227));
+            rrwheel = rfwheel = lfwheel = lrwheel;
+        
+            local_wheels[all_crps[i].index].lrwi = engine->addObject(lrwheel);
+            local_wheels[all_crps[i].index].lfwi = engine->addObject(lrwheel);
+            local_wheels[all_crps[i].index].rrwi = engine->addObject(lrwheel);
+            local_wheels[all_crps[i].index].rfwi = engine->addObject(lrwheel);
 
             size_t obj_id = engine->addObject(car);
             index_to_obj_id[all_crps[i].index] = obj_id;
@@ -147,10 +171,14 @@ public:
         free(all_crps);
     }
 
-    void update(glm::mat4 mat) {
+    void update(glm::mat4 mat, glm::mat4 lrwm, glm::mat4 lfwm, glm::mat4 rrwm, glm::mat4 rfwm) {
         payload p;
         p.mat = mat;
-        p.index = crp.index;        
+        p.index = crp.index;
+        p.lrwm = lrwm;
+        p.lfwm = lfwm;
+        p.rrwm = rrwm;
+        p.rfwm = rfwm;
         memcpy(p.name, crp.name, NAME_LEN);
         
         sendto(sockfd, (const char*)&p, (int)sizeof(p), SEND_FLAGS, (const struct sockaddr *)&servaddr, len);
@@ -165,8 +193,13 @@ public:
             auto it = index_to_obj_id.find(players[i].index);
             if (it != index_to_obj_id.end()) {
                 engine->moveObject(scene_id, it->second, players[i].mat);
+                engine->moveObject(scene_id, local_wheels[players[i].index].lrwi, players[i].lrwm);
+                engine->moveObject(scene_id, local_wheels[players[i].index].lfwi, players[i].lfwm);
+                engine->moveObject(scene_id, local_wheels[players[i].index].rrwi, players[i].rrwm);
+                engine->moveObject(scene_id, local_wheels[players[i].index].rfwi, players[i].rfwm);
             }
         }    
+
 
         if (crp.game_mode == 1 && helmet_obj_id != 0) {
             glm::mat4 hmodel(1.0f);
@@ -191,6 +224,8 @@ private:
     socklen_t len;
     creation_payload crp;
     payload *players;
+
+    std::vector<wheels> local_wheels;
     
     std::map<int, size_t> index_to_obj_id;
     size_t local_player_obj_id = 0;
