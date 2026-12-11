@@ -116,7 +116,6 @@ inline void set_mustang(Car& car)
         1.00f,  // 4
         0.68f   // 5
     };
-    car.turn_angle = 70;
 }
 
 inline void set_ferrari_f40(Car& car)
@@ -132,7 +131,6 @@ inline void set_ferrari_f40(Car& car)
         0.96f,  // 4
         0.76f   // 5
     };
-    car.turn_angle = 95;
 }
 
 inline void set_diablo(Car& car)
@@ -148,7 +146,6 @@ inline void set_diablo(Car& car)
         0.88f,  // 4
         0.68f   // 5
     };
-    car.turn_angle = 80;
 }
 
 inline void set_porsche_911(Car& car)
@@ -164,7 +161,6 @@ inline void set_porsche_911(Car& car)
         1.086f, // 4
         0.868f  // 5
     };
-    car.turn_angle = 87;
 }
 
 inline void set_supra(Car& car)
@@ -181,7 +177,6 @@ inline void set_supra(Car& car)
         1.000f, // 5
         0.793f  // 6
     };
-    car.turn_angle = 65;
     car.max_brake_force = 25000;
 }
 

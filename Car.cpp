@@ -72,6 +72,9 @@ void Car::update(double dt) {
         if (gear > 1) this->speed -= (this->air_resistance * speed * speed) / this->weight * dt;
         else this->speed += (this->air_resistance * speed * speed) / this->weight * dt;
 
+        float yaw_rate_rad = (this->speed / wheelbase) * tan(steer_angle);
+        m_yaw += glm::degrees(yaw_rate_rad) * dt;
+
         m_front.x = sin(glm::radians(m_yaw));
         m_front.y = 0;
         m_front.z = cos(glm::radians(m_yaw));
@@ -87,16 +90,28 @@ void Car::update(double dt) {
     }
 }
 
-void Car::turn(dir d, double dt) {
-    if (d == right) {
-        this->m_yaw += (abs(this->speed * 10) < turn_angle) ? dt * this->speed * 10 : turn_angle * dt;
-    } else if (d == left) {
-        this->m_yaw -= (abs(this->speed * 10) < turn_angle) ? dt * this->speed * 10 : turn_angle * dt;
-    }
-}
-
 void Car::engine_brake(double dt) {
     if (this->speed <= 0 || this->gear == 1) return;
     float deceleration = getEngineTorque(RPM, torque_multiplyer) * gears[gear] * efficiency / (weight * wheel_radius);
     speed -= deceleration * dt;
+}
+
+void Car::steer_right(double dt) {
+    steer_angle += (float)(steer_speed * dt);
+    if (steer_angle > max_steer_angle) steer_angle = max_steer_angle;
+}
+
+void Car::steer_left(double dt) {
+    steer_angle -= (float)(steer_speed * dt);
+    if (steer_angle < -max_steer_angle) steer_angle = -max_steer_angle;
+}
+
+void Car::reset_steer(double dt) {
+    if (steer_angle > 0) {
+        steer_angle -= (float)(steer_speed * dt);
+        if (steer_angle < 0) steer_angle = 0;
+    } else if (steer_angle < 0) {
+        steer_angle += (float)(steer_speed * dt);
+        if (steer_angle > 0) steer_angle = 0;
+    }
 }

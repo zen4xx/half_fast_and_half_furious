@@ -1,6 +1,6 @@
 {
 	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.41",
+		"generator":"Khronos glTF Blender I/O v5.3.43",
 		"version":"2.0"
 	},
 	"scene":0,
@@ -8,127 +8,168 @@
 		{
 			"name":"Scene",
 			"nodes":[
-				1,
-				2
+				0
 			]
 		}
 	],
 	"nodes":[
 		{
-			"name":"Cube.001",
-			"translation":[
-				0,
-				-0.07421313971281052,
-				152.58387756347656
-			]
-		},
-		{
-			"children":[
-				0
-			],
-			"name":"RootNode",
-			"scale":[
-				0.009106396697461605,
-				0.009106396697461605,
-				0.009106396697461605
-			]
-		},
-		{
 			"mesh":0,
-			"name":"Suzanne",
+			"name":"Circle.002",
 			"rotation":[
 				0,
-				-0.7071067690849304,
 				0,
+				-0.7071068286895752,
 				0.7071068286895752
 			],
 			"scale":[
-				0.11986532062292099,
-				0.11986532062292099,
-				0.11986532062292099
+				0.00822798628360033,
+				0.010027697309851646,
+				0.00822798628360033
 			]
+		}
+	],
+	"materials":[
+		{
+			"doubleSided":true,
+			"name":"Material.003",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":0
+				},
+				"metallicFactor":0,
+				"roughnessFactor":0.5
+			}
 		}
 	],
 	"meshes":[
 		{
-			"name":"Suzanne",
+			"name":"Circle.001",
 			"primitives":[
 				{
 					"attributes":{
 						"POSITION":0,
 						"NORMAL":1,
-						"TEXCOORD_0":2
+						"TEXCOORD_0":2,
+						"COLOR_0":3,
+						"COLOR_1":4
 					},
-					"indices":3
+					"indices":5,
+					"material":0
 				}
 			]
+		}
+	],
+	"textures":[
+		{
+			"sampler":0,
+			"source":0
+		}
+	],
+	"images":[
+		{
+			"mimeType":"image/png",
+			"name":"Untitled",
+			"uri":"Untitled.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":687,
+			"count":8060,
 			"max":[
-				1.6136454343795776,
-				1.6136459112167358,
-				0.8606006503105164
+				27.348501205444336,
+				11.232168197631836,
+				27.352279663085938
 			],
 			"min":[
-				-1.6136454343795776,
-				-1.6136459112167358,
-				-0.8606006503105164
+				-27.348501205444336,
+				-11.232329368591309,
+				-27.352272033691406
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":687,
+			"count":8060,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":687,
+			"count":8060,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
+			"componentType":5121,
+			"count":8060,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"bufferView":4,
 			"componentType":5123,
-			"count":3480,
+			"count":8060,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"bufferView":5,
+			"componentType":5123,
+			"count":18240,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":8244,
+			"byteLength":96720,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":8244,
-			"byteOffset":8244,
+			"byteLength":96720,
+			"byteOffset":96720,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5496,
-			"byteOffset":16488,
+			"byteLength":64480,
+			"byteOffset":193440,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":6960,
-			"byteOffset":21984,
+			"byteLength":32240,
+			"byteOffset":257920,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":64480,
+			"byteOffset":290160,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":36480,
+			"byteOffset":354640,
 			"target":34963
+		}
+	],
+	"samplers":[
+		{
+			"magFilter":9729,
+			"minFilter":9987
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":28944,
+			"byteLength":391120,
 			"uri":"wheel.bin"
 		}
 	]

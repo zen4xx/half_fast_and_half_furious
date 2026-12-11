@@ -140,6 +140,9 @@ public:
             tiny_engine::Object lrwheel, lfwheel, rrwheel, rfwheel;
             lrwheel.scene_id = scene_id;
             lrwheel.gltf_model_path = "wheel/wheel.gltf";
+            lrwheel.albedo_path = "wheel/Material.003_baseColor.png";
+            lrwheel.normal_path = "wheel/Material.003_normal.png";
+            lrwheel.mr_path = "wheel/Material.003_occlusionRoughnessMetallic.png";
             lrwheel.pos = glm::translate(glm::mat4(1), glm::vec3(-0.581201, -0.281745, -0.583227));
             rrwheel = rfwheel = lfwheel = lrwheel;
         

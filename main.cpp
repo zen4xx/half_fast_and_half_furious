@@ -76,7 +76,10 @@ int main() {
 
     tiny_engine::Object lrwheel, lfwheel, rrwheel, rfwheel;
     lrwheel.scene_id = main;
-    lrwheel.gltf_model_path = "wheel/wheel.gltf"; // R = 0.193
+    lrwheel.gltf_model_path = "wheel/wheel.gltf"; // R = 0.2255
+    lrwheel.albedo_path = "wheel/Material.003_baseColor.png";
+    lrwheel.normal_path = "wheel/Material.003_normal.png";
+    lrwheel.mr_path = "wheel/Material.003_occlusionRoughnessMetallic.png";
     lrwheel.pos = glm::translate(glm::mat4(1), glm::vec3(-0.581201, -0.281745, -0.583227));
     rrwheel = rfwheel = lfwheel = lrwheel;
 
@@ -95,7 +98,6 @@ int main() {
 
     if (is_mp == 0) {
         tiny_engine::Object car_obj = create_car_obj(car_index, main);
-        std::cout << car_obj.albedo_path << std::endl;
         size_t mustang_id = engine.addObject(car_obj);
         car.set(main, mustang_id, &engine, glm::vec3(0.0f, 1.0f, 0.0f), glm::rotate(glm::mat4(1.f), glm::radians(180.f), glm::vec3(1.0f, 0.0f, 0.0f)));
         
@@ -123,7 +125,7 @@ int main() {
         car.set(main, mp.get_local_player_obj_id(), &engine, glm::vec3(0.0f, 1.0f, 0.0f), glm::rotate(glm::mat4(1.f), glm::radians(180.f), glm::vec3(1.0f, 0.0f, 0.0f)));
     }
 
-    car.m_pos.y -= 0.107401f;
+    car.m_pos.y -= 0.07f;
 
     bool key_1 = 0, key_2 = 0, free_cam = 0, third_person_cam = 0;
     bool is_free_cam = 0;
@@ -134,7 +136,7 @@ int main() {
     glm::vec3 rfwheel_origin = glm::vec3(0.581201, 0.293452, 1.24119);
     float wheel_angle = 0.f;
 
-    constexpr float wheel_radius = 0.193f;
+    constexpr float wheel_radius = 0.2255f;
 
     Sound_engine sound_engine;
     sound_engine.start();
@@ -151,8 +153,32 @@ int main() {
         else { car.engine_brake(engine.getDeltaTime()); sound_engine.setThrottle(0.f); }
         
         if (engine.isKeyPressed(GLFW_KEY_DOWN)) car.brake(engine.getDeltaTime());
-        if (engine.isKeyPressed(GLFW_KEY_RIGHT)) car.turn(right, engine.getDeltaTime());
-        if (engine.isKeyPressed(GLFW_KEY_LEFT)) car.turn(left, engine.getDeltaTime());
+
+        float v2 = car.speed * car.speed;
+        float dynamic_max_steer = car.physical_max_steer;
+        
+        if (v2 > 0.1f) {
+            float max_tan_delta = (car.max_lateral_g * car.g * car.wheelbase) / v2;
+            dynamic_max_steer = std::atan(max_tan_delta);
+        }
+        
+        car.max_steer_angle = glm::min(car.physical_max_steer, dynamic_max_steer);
+        
+        float steer_speed_factor = glm::clamp(1.0f - (std::abs(car.speed) / 50.0f), 0.2f, 1.0f);
+        car.steer_speed = glm::radians(120.f) * steer_speed_factor;
+
+        bool is_steering = false;
+        if (engine.isKeyPressed(GLFW_KEY_RIGHT)) { 
+            car.steer_right(engine.getDeltaTime()); 
+            is_steering = true; 
+        }
+        if (engine.isKeyPressed(GLFW_KEY_LEFT)) { 
+            car.steer_left(engine.getDeltaTime()); 
+            is_steering = true; 
+        }
+        if (!is_steering) {
+            car.reset_steer(engine.getDeltaTime());
+        }
 
         if (engine.isKeyPressed(GLFW_KEY_1)) key_1 = 1;
         else if (!engine.isKeyPressed(GLFW_KEY_1) && key_1 == 1) { key_1 = 0; car.gear--; }
@@ -194,17 +220,19 @@ int main() {
         lrwm = glm::translate(car.m_mat, lrwheel_origin);
         lrwm = glm::rotate(lrwm, wheel_angle, glm::vec3(1.0f, 0.0f, 0.0f));
 
-        //left front
-        lfwm = glm::translate(car.m_mat, lfwheel_origin);
-        lfwm = glm::rotate(lfwm, wheel_angle, glm::vec3(1.0f, 0.0f, 0.0f));
-
         //right rear
         rrwm = glm::translate(car.m_mat, rrwheel_origin);
         rrwm = glm::rotate(rrwm, wheel_angle, glm::vec3(1.0f, 0.0f, 0.0f));
-        rrwm= glm::rotate(rrwm, glm::radians(180.f), glm::vec3(0.0f, 1.0f, 0.0f));
+        rrwm = glm::rotate(rrwm, glm::radians(180.f), glm::vec3(0.0f, 1.0f, 0.0f));
+
+        //left front
+        lfwm = glm::translate(car.m_mat, lfwheel_origin);
+        lfwm = glm::rotate(lfwm, car.steer_angle, glm::vec3(0.0f, 1.0f, 0.0f));
+        lfwm = glm::rotate(lfwm, wheel_angle, glm::vec3(1.0f, 0.0f, 0.0f));
 
         //right front
         rfwm = glm::translate(car.m_mat, rfwheel_origin);
+        rfwm = glm::rotate(rfwm, car.steer_angle, glm::vec3(0.0f, 1.0f, 0.0f));
         rfwm = glm::rotate(rfwm, wheel_angle, glm::vec3(1.0f, 0.0f, 0.0f));
         rfwm = glm::rotate(rfwm, glm::radians(180.f), glm::vec3(0.0f, 1.0f, 0.0f));
 

@@ -5,11 +5,6 @@
 #include <vector>
 #include <string>
 
-enum dir {
-    right,
-    left,
-};
-
 class Car 
 {
 public:
@@ -38,10 +33,13 @@ public:
         m_engine->moveObject(m_scene_id, m_obj_id, m_mat);
     }
 
+    void steer_left(double dt);
+    void steer_right(double dt);
+    void reset_steer(double dt);
+
     void accelerate(double dt);
     void brake(double dt);
     void engine_brake(double dt);
-    void turn(dir d, double dt);
 
     void update(double dt);
 
@@ -80,7 +78,13 @@ public:
     float speed = 0.f; // m/s
     float RPM = 1000;
     int gear = 2; // 1 is N (cause 0 is R)
-    float turn_angle = 70;
+    float steer_angle = 0.f;
+    float max_steer_angle = glm::radians(35.f);
+    float steer_speed = glm::radians(120.f);
+    float wheelbase = 1.653215f; // wheel front origin - wheel rear origin
+
+    float physical_max_steer = glm::radians(35.f);
+    float max_lateral_g = 5.f;
     
 public:
     Tiny_engine *m_engine = nullptr;
