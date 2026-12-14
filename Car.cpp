@@ -92,7 +92,7 @@ void Car::update(double dt) {
 
 void Car::engine_brake(double dt) {
     if (this->speed <= 0 || this->gear == 1) return;
-    float deceleration = getEngineTorque(RPM, torque_multiplyer) * gears[gear] * efficiency / (weight * wheel_radius);
+    float deceleration = (500 * torque_multiplyer * (RPM / max_RPM)) * gears[gear] * efficiency / (weight * wheel_radius); // 500 is engine deceleration torque
     speed -= deceleration * dt;
 }
 
